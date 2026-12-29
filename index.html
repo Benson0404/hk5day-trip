@@ -1,0 +1,138 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>香港與澳門｜五日原版行程</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;color:#183438;background:#faf8f1;font:15px system-ui}header{padding:14px 4%;background:#123e43;color:white}b{font-size:20px}nav{display:flex;gap:5px;margin-top:10px}button{cursor:pointer;font:inherit;border:0;background:#fff;color:#164147;border-radius:6px;padding:9px}nav button{flex:1}button.active{background:#ffce85;color:#222}main{display:flex;height:calc(100dvh - 110px)}aside{width:340px;overflow:auto;padding:0 14px}#map{flex:1;background:#e1ecea}p{line-height:1.6;font-size:13px}section button{display:block;width:100%;text-align:left;border-bottom:1px solid #ddd}i{display:inline-block;background:var(--c);color:white;border-radius:50%;width:25px;text-align:center;line-height:25px;font-style:normal;margin-right:8px}.pin{background:var(--c);color:white;border:2px solid white;border-radius:50%;text-align:center;font:bold 11px/26px Arial;box-shadow:0 1px 5px #444}a{color:#00635f} @media(max-width:700px){main{flex-direction:column-reverse}aside{width:auto;height:45%}nav button{padding:8px 1px;font-size:13px}}
+</style>
+<header><b>香港 × 澳門　五日原版行程</b><nav></nav></header><main><aside><h3></h3><p id="note"></p><p id="status"></p><section></section><p>依原 PDF 順序編號。實線只表示順序，非實際導航。店家以推定分店或街區示意，點選站名可查地圖。底圖需連網。</p></aside><div id="map"></div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const days=[
+['尖沙咀','17:30 羲和雅苑，備選榕哥陳皮燒鴨／妹記大排檔。蛋捲皇后原註 20:00 關門。尖東往紅磡請搭往烏溪沙方向。',`香港國際機場 22.315 113.936
+九龍站 22.3048 114.1615
+旺角站 22.3193 114.1694
+帝京酒店 22.3247 114.1725
+協和小學站・203C／20A 22.3252 114.171
+新港中心 22.2992 114.1684
+蘭芳園・活方 22.2965 114.1724
+海港城 22.2965 114.1682
+前九廣鐵路鐘樓 22.2936 114.1695
+羲和雅苑・海運大廈 22.2949 114.1669
+蛋捲皇后・寶勒巷 22.2982 114.174
+嘉寶漢堡・寶勒巷 22.2983 114.1748
+Twist & Buckle 22.2988 114.1757
+1881 Heritage 22.2957 114.1698
+星光大道 22.2935 114.174
+尖東站 22.2957 114.1744
+紅磡站 22.3032 114.1815
+旺角東站 22.322 114.1728
+帝京酒店 22.3247 114.1725`],
+['中環','09:30 出發。晚餐以盛記示意，備選九記牛腩／美心皇宮。蠟像館與摩天台位於同一棟。',`帝京酒店 22.3247 114.1725
+太子站 22.3246 114.1683
+中環站 22.2819 114.158
+檸檬王・永吉街 22.2853 114.1527
+珍妮曲奇・上環 22.286 114.1516
+半山扶梯入口 22.2839 114.1553
+蘇豪區 22.2814 114.1528
+大館 22.2811 114.154
+嘉咸街壁畫 22.2826 114.1532
+一點心・擺花街 22.2831 114.1541
+花園道纜車站 22.2777 114.159
+山頂廣場 22.2704 114.1497
+杜莎夫人蠟像館 22.271 114.1499
+凌霄閣摩天台 22.271 114.1499
+盛記大排檔 22.2821 114.1522
+蘭桂坊 22.2809 114.1556`],
+['澳門','07:30 出發。原註 09:00 港澳碼頭、晚間 9:30 氹仔碼頭，船班待確認。去程按外港入境。',`帝京酒店 22.3247 114.1725
+上環港澳碼頭 22.2893 114.152
+澳門外港碼頭 22.1975 113.5597
+大三巴牌坊 22.1975 113.5409
+戀愛巷 22.1971 113.5404
+洪馨記椰子雪糕 22.1966 113.5379
+金城二食店・哪咤廟斜巷 22.197 113.5417
+玫瑰堂 22.1949 113.54
+議事亭前地 22.1935 113.5397
+澳門倫敦人 22.1446 113.5653
+氹仔客運碼頭 22.162 113.576`],
+['旺角','10:00 出發。一品雞煲保留原午餐位置，請先確認營業時間。廟街晚餐備選榮發大排檔。',`帝京酒店 22.3247 114.1725
+T.O.P. 商場 22.3208 114.1691
+旺角中心 22.3202 114.1693
+西洋菜南街 22.3186 114.1703
+一品雞煲・好景商業中心 22.3152 114.1721
+朗豪坊 22.3181 114.1686
+女人街 22.3178 114.1711
+曲奇四重奏・豉油街附近待核 22.317 114.1704
+廟街夜市 22.3075 114.1698`],
+['黃大仙','午餐以詠藜園示意，備選九龍飯館／醉和厘／金和粥麵館。原版終點為東薈城。',`帝京酒店 22.3247 114.1725
+黃大仙祠 22.3427 114.1932
+詠藜園・黃大仙 22.3458 114.1984
+大街小館・銀鳳街 22.3454 114.1989
+東薈城 22.2902 113.941`]]
+const colors=['#b74024','#006c69','#7440a1','#215ba4','#90600c']
+const nav=document.querySelector('nav'),list=document.querySelector('section')
+const map=window.L?L.map('map',{zoomAnimation:false,fadeAnimation:false}).setView([22.3,114.17],12):null
+if(map)L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri & contributors · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin'}).on('tileerror',function(e){if(!e.tile.dataset.retry){e.tile.dataset.retry='1';e.tile.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/'+e.coords.z+'/'+e.coords.y+'/'+e.coords.x;return} e.tile.style.visibility='hidden';document.querySelector('#status').innerText='部分底圖無法載入，可點站名查看 Google 地圖。'}).addTo(map)
+else document.querySelector('#map').innerText='請連網後重新開啟，或直接點下方站名查詢地圖。'
+const layer=map&&L.layerGroup().addTo(map)
+function pointsLabel(d,i){if(d===0 && (i===3||i===18))return "4/19";if(d===1 && (i===12||i===13))return "13/14";return i+1} function show(d,local=false){
+const [title,note,data]=days[d],color=colors[d]
+document.body.style.setProperty('--c',color)
+document.querySelector('h3').innerText='第'+(d+1)+'天 ｜ '+title
+document.querySelector('#note').innerText=note
+nav.childNodes.forEach((b,i)=>b.classList.toggle('active',i===d))
+list.replaceChildren()
+layer?.clearLayers()
+const points=data.split('\n').map((row,i)=>{
+const [name,lat,lon]=row.split(' ')
+const pos=[+lat,+lon],url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d===2&&i>1?'澳門':'香港')+name.split('・')[0])
+const btn=document.createElement('button')
+btn.innerHTML='<i>'+(i+1)+'</i>'+name
+list.append(btn)
+if(map){
+const marker=L.marker(pos,{icon:L.divIcon({className:'pin',html:pointsLabel(d,i),iconSize:[26,26]})}).addTo(layer).bindPopup(name+'<br><a target="_blank" href="'+url+'">在 Google 地圖查看</a>')
+btn.onclick=()=>{map.setView(pos,17);marker.setZIndexOffset(1000);marker.openPopup()}
+}else btn.onclick=()=>window.open(url)
+return pos
+})
+for(let start=0;start<points.length-1;start+=4){
+ const end=Math.min(start+4,points.length-1)
+ const link=document.createElement('a')
+ link.href='https://www.google.com/maps/dir/?api=1&origin='+points[start]+'&destination='+points[end]+'&waypoints='+points.slice(start+1,end).join('%7C')
+ link.target='_blank'
+ link.innerText='Google 地圖查看第 '+(start+1)+'–'+(end+1)+' 站'
+ link.style.display='block'
+ link.style.padding='8px'
+ list.append(link)
+}
+if(map){
+L.polyline(points,{color,weight:4,interactive:false}).addTo(layer)
+map.fitBounds(local?points.slice(...[[5,16],[2,16],[3,9],[0,9],[1,4]][d]):points,{padding:[32,32],maxZoom:17})
+}
+document.querySelector('aside').scrollTop=0
+}
+days.forEach(([title],i)=>{
+const button=document.createElement('button')
+button.textContent=title
+button.onclick=()=>show(i)
+nav.append(button)
+})
+if(map){
+const controls=L.control({position:'topright'})
+controls.onAdd=()=>{
+const box=L.DomUtil.create('div')
+L.DomEvent.disableClickPropagation(box)
+for(const label of ['全日','街區放大']){
+const b=document.createElement('button')
+b.textContent=label
+b.onclick=()=>show([...nav.children].findIndex(x=>x.classList.contains('active')),label==='街區放大')
+box.append(b)
+}
+return box
+}
+controls.addTo(map)
+}
+show(0,true)
+</script></html>
+
+
+
+
