@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{margin:0;color:#183438;background:#faf8f1;font:15px system-ui}header{padding:14px 4%;background:#123e43;color:white}b{font-size:20px}nav{display:flex;gap:5px;margin-top:10px}button{cursor:pointer;font:inherit;border:0;background:#fff;color:#164147;border-radius:6px;padding:9px}nav button{flex:1}button.active{background:#ffce85;color:#222}main{display:flex;height:calc(100dvh - 110px)}aside{width:340px;overflow:auto;padding:0 14px}#map{flex:1;background:#e1ecea}p{line-height:1.6;font-size:13px}section button{display:block;width:100%;text-align:left;border-bottom:1px solid #ddd}i{display:inline-block;background:var(--c);color:white;border-radius:50%;width:25px;text-align:center;line-height:25px;font-style:normal;margin-right:8px}.pin{background:var(--c);color:white;border:2px solid white;border-radius:50%;text-align:center;font:bold 11px/26px Arial;box-shadow:0 1px 5px #444}a{color:#00635f} @media(max-width:700px){main{flex-direction:column-reverse}aside{width:auto;height:45%}nav button{padding:8px 1px;font-size:13px}}
-</style>
+small{display:block;margin:5px 0 4px 33px;color:#385157;line-height:1.55;font-size:13px}small strong{color:var(--c)}.leaflet-popup-content small{margin:6px 0}section button:hover{background:#fff3dc}</style>
 <header><b>香港 × 澳門　五日原版行程</b><nav></nav></header><main><aside><h3></h3><p id="note"></p><p id="status"></p><section></section><p>依原 PDF 順序編號。實線只表示順序，非實際導航。店家以推定分店或街區示意，點選站名可查地圖。底圖需連網。</p></aside><div id="map"></div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -67,6 +67,20 @@ T.O.P. 商場 22.3208 114.1691
 詠藜園・黃大仙 22.3458 114.1984
 大街小館・銀鳳街 22.3454 114.1989
 東薈城 22.2902 113.941`]]
+const trips=[
+['機場快線往香港|25–35','東涌線至荔景，轉荃灣線往中環|30–40','步行經旺角道天橋|15–20','步行至太子道西|5–10','巴士 203C 或 20A，往尖沙咀|25–40','步行經海防道、彌敦道|10–15','步行經北京道|8–12','步行往天星碼頭|5–12','步行進海運大廈|8–15','步行經北京道至寶勒巷|15–22','步行沿寶勒巷|2–4','步行往漆咸道南|3–6','步行經麼地道往廣東道|15–20','步行經文化中心到海濱|10–15','步行往梳士巴利道地下通道|6–12','屯馬線往烏溪沙，一站|5–10','轉東鐵線往羅湖或落馬洲，兩站|10–15','步行經新世紀廣場|5–8'],
+['步行往太子道西|12–18','荃灣線往中環直達|20–28','步行沿皇后大道中往上環|10–15','步行到永和街|4–8','步行往閣麟街|10–15','搭半山扶梯至荷李活道|8–12','步行往大館入口|4–8','步行沿荷李活道|5–8','步行下坡至擺花街|3–6','步行經皇后大道中往花園道|18–25','山頂纜車上山，含一般排隊|25–60','步行至對面凌霄閣|3–6','館內搭電扶梯上樓|5–10','纜車下山再步行至士丹利街，含排隊|45–90','步行經德己立街|8–15'],
+['步行到太子，荃灣線到中環，轉港島線到上環，D 出口往信德中心|45–60','高速船至外港，另預留 45–60 分鐘辦理出境及登船|約 60','入境後搭計程車至附近再步行|20–30','步行往牌坊左側|2–4','步行經大三巴街往果欄街|8–12','步行回哪咤廟斜巷|8–12','步行往板樟堂前地|5–10','步行往噴水池|2–5','步行到新馬路附近搭計程車往路氹|25–40','步行到酒店大堂搭計程車，另預留 45–60 分鐘登船|20–35'],
+['步行經旺角道天橋|12–18','步行經商場通道|2–5','步行往西洋菜南街|2–5','步行沿花園街往南|8–12','步行經登打士街、上海街|10–15','步行過彌敦道至通菜街|6–10','步行至豉油街一帶，分店待核|3–6','步行經油麻地往廟街|15–25'],
+['旺角東搭東鐵線到九龍塘，轉觀塘線往調景嶺，黃大仙 B2 出口步行|20–30','步行經鳳德道往鳳凰新村|15–25','步行往銀鳳街|3–8','步行回黃大仙站，觀塘線至太子，轉荃灣線至荔景，再轉東涌線到東涌站 C 出口|65–85']
+]
+function travel(day,index,stops){
+ const leg=trips[day][index]
+ if(!leg)return '<small>當日行程終點</small>'
+ const [mode,time]=leg.split('|')
+ const next=stops[index+1].trim().split(/\s+/).slice(0,-2).join(' ')
+ return '<small>下一站 → '+next+'<br><strong>'+time+' 分鐘</strong> · '+mode+'</small>'
+}
 const colors=['#b74024','#006c69','#7440a1','#215ba4','#90600c']
 const nav=document.querySelector('nav'),list=document.querySelector('section')
 const map=window.L?L.map('map',{zoomAnimation:false,fadeAnimation:false}).setView([22.3,114.17],12):null
@@ -77,21 +91,23 @@ function pointsLabel(d,i){if(d===0 && (i===3||i===18))return "4/19";if(d===1 && 
 const [title,note,data]=days[d],color=colors[d]
 document.body.style.setProperty('--c',color)
 document.querySelector('h3').innerText='第'+(d+1)+'天 ｜ '+title
-document.querySelector('#note').innerText=note
+document.querySelector('#note').innerText=note+'　移動時間為估算，含一般候車與轉乘，未計通關、用餐及景點停留。'
 nav.childNodes.forEach((b,i)=>b.classList.toggle('active',i===d))
 list.replaceChildren()
 layer?.clearLayers()
-const points=data.split('\n').map((row,i)=>{
+const stops=data.split('\n')
+const info=i=>travel(d,i,stops)
+const points=stops.map((row,i)=>{
 const fields=row.trim().split(/\s+/)
 const lon=fields.pop()
 const lat=fields.pop()
 const name=fields.join(' ')
 const pos=[+lat,+lon],url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d===2&&i>1?'澳門':'香港')+name.split('・')[0])
 const btn=document.createElement('button')
-btn.innerHTML='<i>'+(i+1)+'</i>'+name
+btn.innerHTML='<i>'+(i+1)+'</i>'+name+info(i)
 list.append(btn)
 if(map){
-const marker=L.marker(pos,{icon:L.divIcon({className:'pin',html:pointsLabel(d,i),iconSize:[26,26]})}).addTo(layer).bindPopup(name+'<br><a target="_blank" href="'+url+'">在 Google 地圖查看</a>')
+const marker=L.marker(pos,{icon:L.divIcon({className:'pin',html:pointsLabel(d,i),iconSize:[26,26]})}).addTo(layer).bindPopup(name+info(i)+'<br><a target="_blank" href="'+url+'">在 Google 地圖查看</a>')
 btn.onclick=()=>{map.setView(pos,17);marker.setZIndexOffset(1000);marker.openPopup()}
 }else btn.onclick=()=>window.open(url)
 return pos
@@ -135,6 +151,7 @@ controls.addTo(map)
 }
 show(0,true)
 </script></html>
+
 
 
 
