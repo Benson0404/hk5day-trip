@@ -82,7 +82,10 @@ nav.childNodes.forEach((b,i)=>b.classList.toggle('active',i===d))
 list.replaceChildren()
 layer?.clearLayers()
 const points=data.split('\n').map((row,i)=>{
-const [name,lat,lon]=row.split(' ')
+const fields=row.trim().split(/\s+/)
+const lon=fields.pop()
+const lat=fields.pop()
+const name=fields.join(' ')
 const pos=[+lat,+lon],url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((d===2&&i>1?'澳門':'香港')+name.split('・')[0])
 const btn=document.createElement('button')
 btn.innerHTML='<i>'+(i+1)+'</i>'+name
@@ -132,6 +135,7 @@ controls.addTo(map)
 }
 show(0,true)
 </script></html>
+
 
 
 
